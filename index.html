@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Pure Romance — Yes/No Couple Game</title>
+<style>
+  :root{
+    --bg: linear-gradient(135deg,#fce4ec 0%, #f3e5f5 50%, #e1f5fe 100%);
+    --card: rgba(255,255,255,0.95);
+    --accent: #ff6b81;
+    --accent2: #ff9aa2;
+    --muted:#6b6b6b;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: var(--bg);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+
+  .wrap{
+    width:100%;
+    max-width:860px;
+    background:var(--card);
+    border-radius:16px;
+    box-shadow: 0 12px 30px rgba(20,20,40,0.12);
+    padding:28px;
+    overflow:hidden;
+  }
+
+  header{
+    display:flex;
+    gap:16px;
+    align-items:center;
+  }
+
+  .logo{
+    width:64px;height:64px;border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex;align-items:center;justify-content:center;
+    color:white;font-weight:700;font-size:22px;
+    box-shadow: 0 6px 18px rgba(255,105,135,0.28);
+  }
+
+  h1{margin:0;font-size:20px}
+  p.lead{margin:6px 0 0;color:var(--muted)}
+
+  .game{
+    display:grid;
+    grid-template-columns: 1fr 360px;
+    gap:18px;
+    margin-top:20px;
+  }
+
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,0.9),rgba(255,255,255,0.98));
+    border-radius:12px;padding:18px;
+    box-shadow: 0 6px 18px rgba(80,60,80,0.06);
+  }
+
+  .question-area{
+    text-align:center;padding:26px;border-radius:10px;
+  }
+
+  .qnum{color:var(--muted);font-weight:600}
+  .question{
+    margin:12px 0 18px;font-size:20px;font-weight:700;color:#333;
+  }
+
+  .who{
+    display:flex;gap:10px;align-items:center;justify-content:center;margin-bottom:14px;
+  }
+
+  .pill{
+    padding:8px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.06);
+    background:white;font-weight:600;
+  }
+
+  .buttons{
+    display:flex;gap:12px;justify-content:center;margin-top:6px;
+  }
+
+  .btn{
+    padding:12px 22px;border-radius:10px;border:none;font-weight:700;font-size:16px;
+    cursor:pointer;box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+  }
+
+  .yes{ background: linear-gradient(90deg,#ff8fab,#ff6b81); color:white; }
+  .no{ background: linear-gradient(90deg,#90caf9,#42a5f5); color:white; }
+
+  .small{
+    font-size:13px;color:var(--muted);text-align:center;margin-top:12px;
+  }
+
+  /* right column */
+  .sidebar{display:flex;flex-direction:column;gap:12px}
+  .score{
+    display:flex;align-items:center;gap:12px;
+  }
+  .avatar{
+    width:64px;height:64px;border-radius:12px;background:#fff;border:2px solid var(--accent);
+    display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent);
+    font-size:22px;
+  }
+  .progress{
+    flex:1;
+  }
+  .progress .bar{
+    height:12px;background:linear-gradient(90deg,#ffd1dc,#ffb3c6);
+    border-radius:10px;overflow:hidden;
+  }
+
+  .log{
+    max-height:340px; overflow:auto;padding:10px;border-radius:10px;background:rgba(255,255,255,0.6);
+  }
+
+  .log .row{display:flex;justify-content:space-between;padding:8px 6px;border-bottom:1px dashed rgba(0,0,0,0.04)}
+  .log .match{color:green;font-weight:700}
+  .log .nomatch{color:#d9534f;font-weight:700}
+
+  .controls{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+  .ghost{background:transparent;border:1px solid rgba(0,0,0,0.06);padding:10px 14px;border-radius:9px;cursor:pointer}
+
+  footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+  .hearts{
+    display:inline-block;margin-left:8px;transform:translateY(2px);
+  }
+
+  /* responsive */
+  @media (max-width:880px){
+    .game{grid-template-columns:1fr; }
+    .sidebar{order:2}
+  }
+
+  /* subtle heart animation */
+  .heart {
+    display:inline-block;
+    transform-origin:center;
+    animation: beat 1.2s infinite;
+  }
+  .heart.small{animation-duration:1.6s;font-size:14px}
+  @keyframes beat{
+    0%{transform:scale(1)}
+    25%{transform:scale(1.18)}
+    50%{transform:scale(1)}
+    100%{transform:scale(1)}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="logo">♡</div>
+    <div>
+      <h1>Pure Romance — Yes/No Couple Game</h1>
+      <p class="lead">Ultra-romantic questions. Two players, one truth: how many answers match? Play with smiles 💖</p>
+    </div>
+  </header>
+
+  <div class="game">
+    <!-- left: question -->
+    <div class="card">
+      <div class="question-area">
+        <div class="qnum" id="qnum">Question 1 of 20</div>
+        <div class="question" id="question">If I asked you to run away with me right now, would you say yes?</div>
+
+        <div class="who">
+          <div class="pill" id="turn">Answering: <strong data-player>YOU</strong></div>
+        </div>
+
+        <div class="buttons">
+          <button class="btn yes" onclick="choose('Yes')">Yes</button>
+          <button class="btn no" onclick="choose('No')">No</button>
+        </div>
+
+        <div class="small">Tip: Player A answers first, then hand the device to Player B. Be honest and have fun! <span class="heart small">💗</span></div>
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:center;margin-top:18px;">
+        <button class="ghost" onclick="prev()">← Prev</button>
+        <button class="ghost" onclick="next()">Next →</button>
+        <button class="ghost" onclick="restart()">Restart</button>
+      </div>
+    </div>
+
+    <!-- right: sidebar -->
+    <div class="sidebar">
+      <div class="card score">
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <div class="avatar" id="avatarA">A</div>
+            <div>
+              <div style="font-weight:800">Player A</div>
+              <div style="font-size:13px;color:var(--muted)">Answering first</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">
+            <div class="avatar" id="avatarB">B</div>
+            <div>
+              <div style="font-weight:800">Player B</div>
+              <div style="font-size:13px;color:var(--muted)">Answering second</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div style="font-weight:800">Match Progress</div>
+          <div id="scoreText">0 / 20</div>
+        </div>
+        <div class="log" id="log">
+          <!-- per-question results -->
+        </div>
+      </div>
+
+      <div class="card" style="text-align:center">
+        <div style="font-weight:800;margin-bottom:8px">Final Score</div>
+        <div style="font-size:38px;font-weight:900;color:var(--accent);" id="finalScore">0%</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:6px" id="finalText">Play to see how romantically aligned you are.</div>
+
+        <div class="controls">
+          <button class="ghost" onclick="revealAll()">Reveal All</button>
+          <button class="ghost" onclick="exportResults()">Export</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Made for lovers • Honest answers = real sparks <span class="hearts">💖💞</span></footer>
+</div>
+
+<script>
+/* Romantic 20 questions — more emotional & intimate */
+const QUESTIONS = [
+  "If I asked you to run away with me right now, would you say yes?",
+  "Do you believe we were meant to meet each other?",
+  "Would you hold my hand in public even if it made you blush?",
+  "If I wrote you a love letter, would you keep it forever?",
+  "Do you picture us growing old together?",
+  "Would you forgive me for a small mistake if I promised to learn?",
+  "If I sang badly for you, would you still dance with me?",
+  "Do you think my flaws make me more lovable?",
+  "Would you wake up early just to see my sleepy face?",
+  "If we had one free week, would you spend it only with me?",
+  "Do you whisper sweet nothings when you miss me?",
+  "Would you steal a quiet moment with me during a busy day?",
+  "If I planned a silly surprise picnic, would you come smiling?",
+  "Do you feel proud to tell people I'm yours?",
+  "Would you keep my childhood mementos if I gave them to you?",
+  "If we had to choose a song for us, would you sing it with me?",
+  "Do you feel safe when you are in my arms?",
+  "Would you rather share one perfect night together than ten average ones?",
+  "If I ever asked for a second chance, would you give it to me?",
+  "Do you love me in a way that surprises even you?"
+];
+
+let total = QUESTIONS.length;
+let current = 0;
+
+/* answers stored as arrays of 'Yes'/'No' */
+let answersA = new Array(total).fill(null);
+let answersB = new Array(total).fill(null);
+
+/* turn: 0 => Player A answers, 1 => Player B answers */
+let turn = 0;
+
+/* UI elements */
+const qnumEl = document.getElementById('qnum');
+const questionEl = document.getElementById('question');
+const turnEl = document.querySelector('.pill strong[data-player]');
+const logEl = document.getElementById('log');
+const scoreText = document.getElementById('scoreText');
+const finalScoreEl = document.getElementById('finalScore');
+const finalTextEl = document.getElementById('finalText');
+
+/* initialize */
+function render(){
+  qnumEl.innerText = `Question ${current+1} of ${total}`;
+  questionEl.innerText = QUESTIONS[current];
+  turnEl.innerText = (turn===0) ? 'Player A' : 'Player B';
+  updateLog();
+  updateScore();
+}
+
+/* when a player chooses */
+function choose(choice){
+  if(turn===0){
+    answersA[current] = choice;
+    // switch to player B automatically
+    turn = 1;
+    render();
+    // small prompt for handing device
+    flashNotice("Hand the device to Player B — it's their turn ❤️");
+  } else {
+    answersB[current] = choice;
+    // compare and stay on the same question (so both answers recorded)
+    // record in log is handled by updateLog()
+    // advance to next question and reset to Player A
+    turn = 0;
+    if(current < total - 1){
+      current++;
+    } else {
+      // finished all
+      flashNotice("All questions answered — check your final score below ✨");
+    }
+    render();
+  }
+}
+
+/* next / prev controls (useful if you want to change) */
+function next(){
+  if(current < total - 1) current++;
+  render();
+}
+function prev(){
+  if(current > 0) current--;
+  render();
+}
+
+/* restart game */
+function restart(){
+  if(!confirm("Restart game and clear all answers?")) return;
+  answersA = new Array(total).fill(null);
+  answersB = new Array(total).fill(null);
+  current = 0;
+  turn = 0;
+  render();
+  finalScoreEl.innerText = "0%";
+  finalTextEl.innerText = "Play to see how romantically aligned you are.";
+  logEl.innerHTML = '';
+}
+
+/* update the per-question log */
+function updateLog(){
+  logEl.innerHTML = '';
+  let matches = 0;
+  for(let i=0;i<total;i++){
+    const a = answersA[i];
+    const b = answersB[i];
+    const row = document.createElement('div');
+    row.className = 'row';
+    const q = document.createElement('div');
+    q.style.flex = '1';
+    q.style.fontSize = '14px';
+    q.style.color = '#333';
+    q.innerText = (i+1) + ". " + QUESTIONS[i].slice(0,60) + (QUESTIONS[i].length>60 ? '…' : '');
+    const res = document.createElement('div');
+    if(a && b){
+      if(a === b){
+        res.innerHTML = `<span class="match">Matched ✓</span>`;
+        matches++;
+      } else {
+        res.innerHTML = `<span class="nomatch">Not same ✕</span>`;
+      }
+      // small tooltip of answers
+      res.title = `A: ${a}  —  B: ${b}`;
+    } else if(a && !b){
+      res.innerHTML = `<span style="color:#ff9800">A answered</span>`;
+      res.title = `A: ${a}  —  B: (waiting)`;
+    } else {
+      res.innerHTML = `<span style="color:#999">—</span>`;
+    }
+    row.appendChild(q);
+    row.appendChild(res);
+    logEl.appendChild(row);
+  }
+  scoreText.innerText = `${matches} / ${total}`;
+  const percent = Math.round((matches/total)*100);
+  finalScoreEl.innerText = percent + '%';
+
+  // set a romantic message based on percent
+  if(matches === total){
+    finalTextEl.innerText = "Soulmates! Pure magic — you match perfectly. 🌟";
+  } else if(percent >= 80){
+    finalTextEl.innerText = "Deeply in sync — true romance vibes. 💕";
+  } else if(percent >= 50){
+    finalTextEl.innerText = "Sweet and promising — lots of lovely overlap. 🥰";
+  } else if(percent >= 30){
+    finalTextEl.innerText = "Cute sparks — some differences but a lot to work with. 💞";
+  } else {
+    finalTextEl.innerText = "Playful contrast — opposites attract. Try again and talk about the surprises. 💬";
+  }
+}
+
+/* reveal all answers (shows placeholders if empty) */
+function revealAll(){
+  // reveal: if someone didn't answer, prompt to fill simple defaults
+  for(let i=0;i<total;i++){
+    if(!answersA[i]) answersA[i] = 'No';
+    if(!answersB[i]) answersB[i] = 'No';
+  }
+  updateLog();
+  flashNotice("All answers revealed (missing answers set to 'No').");
+}
+
+/* export results as JSON file */
+function exportResults(){
+  const results = { questions: QUESTIONS, answersA, answersB, timestamp: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(results, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'couple_game_results.json'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* tiny helper to show a quick floating notice */
+function flashNotice(text){
+  const n = document.createElement('div');
+  n.innerText = text;
+  n.style.position = 'fixed';
+  n.style.left = '50%';
+  n.style.top = '12%';
+  n.style.transform = 'translateX(-50%)';
+  n.style.background = 'linear-gradient(90deg,#ffb3c6,#ffd1dc)';
+  n.style.color = '#4a0b13';
+  n.style.padding = '12px 18px';
+  n.style.borderRadius = '10px';
+  n.style.boxShadow = '0 8px 30px rgba(0,0,0,0.12)';
+  n.style.zIndex = 9999;
+  document.body.appendChild(n);
+  setTimeout(()=> n.style.opacity = '0.0', 1600);
+  setTimeout(()=> n.remove(), 2200);
+}
+
+/* initial render */
+render();
+</script>
+</body>
+</html>
